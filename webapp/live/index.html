@@ -193,6 +193,23 @@ body:has(dialog[open]){overflow:hidden}
 .fullscreen button{width:100%;height:100%;cursor:zoom-out;position:relative}
 .fullscreen button:focus-visible{outline-offset:-4px}
 .fullscreen .zoom{top:max(16px,env(safe-area-inset-top));right:16px;bottom:auto;background:#30234f;border:1px solid #7866a6;padding:13px}
+.screenDeck{min-width:0;align-self:center}
+.screenDeck [data-action=zoom]{width:100%;display:flex}
+.screenDeck .cover .playback{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:#100e20;z-index:1;opacity:1;pointer-events:none}
+.screenDeck .zoom{z-index:2}
+.previewKeys{display:flex;align-items:center;gap:10px;margin-top:9px;color:#d9cef9;font-size:13px;line-height:1.25}
+.previewKeys button{min-height:36px;border:1px solid #5d4d79;border-radius:10px;background:#352a50;color:var(--ink);padding:7px 12px;gap:6px}
+.previewKeys button:hover,.previewKeys button:focus-visible{border-color:var(--lav);background:#49366e}
+.previewKeys .playPreview{color:var(--cyan);min-width:105px}
+.previewKeys .playPreview:before{content:"";width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.previewKeys[data-playing] .playPreview:before{border:0;background:var(--yellow);height:9px;width:9px;border-radius:2px}
+.previewKeys [aria-pressed=true]{color:var(--yellow);border-color:#ac8950}
+.timeRail{flex:1;overflow:hidden;height:4px;border-radius:3px;background:#493d61}
+.timeRail i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#a483ff,var(--cyan))}
+.previewKeys[data-playing] .timeRail i{animation:clipTime 5s linear forwards}
+@keyframes clipTime{to{transform:scaleX(1)}}
+.previewTime{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.previewKeys{gap:7px;margin-top:7px;font-size:12px}.previewKeys button{min-height:38px;padding:7px 10px}.previewKeys .playPreview{min-width:94px}}
 .dinfo{min-width:0}
 .dinfo .meta{margin-top:0}
 .dinfo .badge{position:static}
@@ -972,6 +989,7 @@ function save(name,value){try{localStorage.setItem(key+name,JSON.stringify(value
 function storedIds(name){const v=load(name,[]);return Array.isArray(v)?v.filter(id=>typeof id==='string'):[]}
 let games=[],byId=new Map(),subjects=[],filtered=[],shown=0,ready=false;
 let selected=null,focusOrigin=null,dealTimer,loadId=0,idleQuery,toastTimer;
+let stopPreview=()=>{};
 const state={view:'all',mode:load('mode','grid')==='list'?'list':'grid',tiers:new Set(),genre:'',query:'',draw:[],saved:new Set(storedIds('saved')),recent:storedIds('recent').slice(0,32)};
 let effects=false,sessionFx=load("effects",!navigator.connection?.saveData);
 function toast(s){
@@ -1010,6 +1028,7 @@ function motion(){
  b.setAttribute('aria-label',b.title);
  b.innerHTML=icon(effects?'spark':'play');
  if(!effects){
+  stopPreview();
   $('.cartStage')?.remove();
   document.getAnimations().filter(a=>!('animationName' in a||'transitionProperty' in a)).forEach(a=>a.cancel());
   $$('.bit,.coinPop').forEach(bit=>bit.remove());
@@ -1020,7 +1039,7 @@ const sceneActive=on=>hero.classList.toggle('paused',!on);
 new IntersectionObserver(([e])=>sceneActive(e.isIntersecting)).observe(hero);
 document.addEventListener('visibilitychange',()=>{
  root.classList.toggle('asleep',document.hidden);
- if(document.hidden){resetHover();$$('.coinPop').forEach(coin=>coin.remove())}
+ if(document.hidden){stopPreview();resetHover();$$('.coinPop').forEach(coin=>coin.remove())}
 });
 reduce.addEventListener('change',motion);
 $('#motion').addEventListener('click',()=>{
@@ -1436,9 +1455,82 @@ function remember(g){
  state.recent=[g.id,...state.recent.filter(x=>x!==g.id)].slice(0,32);
  save('recent',state.recent);
 }
+// 5초 실플레이만 허용한다. 목록과 부팅 단계에서는 외부 미디어를 요청하지 않는다.
+const previewStamps={"07b0a0c47099f4b5d169fd00aeed45f4":"ba3ba3dd","157ae193471dd744ad3e1c82e1a46ce7":"f1c83226","2de4158a4a507141ece10d489bed31d8":"1c1c797c","2ecc24a19b8799114fb24ac8b5ddf5ed":"1e000387","40fcd67be8b937d16990e1b0029d6f20":"32fcbf12","44877ec9da9e89800cf93f78218f9c9a":"a8922f0c","4989939193bf182dafdc44f63a4aaff3":"afee557f","53807ee193811ef5b3d9922a0afc6c44":"e2a337e4","582f70d3819eda56745744867973af35":"85b163ec","67330c1d4d5cd28c827e46c7ce788d77":"b07645e4","6ed5b58c73e8a7b89daa12e79634a8ae":"f451a3c6","7e2e729b542b8b913ae946fd1fb4c716":"a26e3f6e","8791b0c63b529f86ade1128c8206ce00":"abece4bf","8b2098a209947db4f35cfd817aeb86dd":"fdb61605","8d2f16565df76873836a45d0ede9668b":"af4adc12","8ee4b5a0c12eea3956c19a8ed305b809":"f585ecfe","972ce9fda28a9e532b428415752da8bb":"3e726c9a","9bc04d6078fb5cd29dffff7909348cd3":"7161696e","a080000366f05f9c4288deccaa97fbe2":"7e40f316","a307549023c7a4030ae16a11ff655a77":"cc2178c9","abcd6ae42f667af7f1558e1c00b04e87":"d0b004a6","b1998b2e25c68f310901b40cf53e0617":"12e9c9d8","c68351ff54faffc8708cd296bd7d1553":"bd508cc2","d2074eb023b5afd3d829dca4179a7d89":"efcba23a","deead2f936aa009b6a00e4ceaf3d3379":"b30dbd74","dfeb52b1506be0f26af87eb3c2cb9d54":"24652d6f","e89a4ef4775459795d79ac7e32df59f8":"bc86a06d","ec39622c852a70a4bbd5beabea1fe5c1":"f0b97471"};
+function attachPreview(g){
+ const stamp=previewStamps[g.id];
+ if(!stamp)return;
+ const zoom=dlg.querySelector('[data-action=zoom]'),screen=zoom.querySelector('.cover');
+ const deck=el('div','screenDeck'),bar=el('div','previewKeys');
+ zoom.replaceWith(deck);deck.append(zoom,bar);
+ zoom.setAttribute('aria-label','원본 게임 화면 크게 보기');
+ bar.innerHTML='<button type="button" class="playPreview">미리보기</button><span class="timeRail" aria-hidden="true"><i></i></span><span class="previewTime">5초</span><button type="button" class="showGif" aria-label="5초 GIF 보기" aria-pressed="false">GIF</button>';
+ const play=bar.querySelector('.playPreview'),gif=bar.querySelector('.showGif');
+ const slug=g.id.slice(0,8)+'-'+stamp;
+ const base='https://raw.githubusercontent.com/techkwon/ddalkkak-games/main/media/'+slug.slice(0,2)+'/'+slug;
+ let active='',delay=0;
+ const idle=()=>{clearTimeout(delay)};
+ stopPreview=idle;
+ function start(kind){
+  stopPreview();
+  if(!screen.isConnected||document.hidden||selected!==g)return;
+  if(kind==='mp4'&&!document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001E"'))kind='gif';
+  const controller=new AbortController();
+  let url='',media=null,timer=0;
+  const finish=(label='다시 보기')=>{
+   if(stopPreview!==finish)return;
+   stopPreview=idle;active='';controller.abort();clearTimeout(timer);
+   if(media){
+    media.onerror=media.onload=null;
+    if(media instanceof HTMLVideoElement){media.onended=null;media.pause()}
+    media.removeAttribute('src');media.remove();
+   }
+   if(url)URL.revokeObjectURL(url);
+   delete bar.dataset.playing;
+   gif.setAttribute('aria-pressed','false');play.textContent=label;
+  };
+  active=kind;stopPreview=finish;play.textContent='취소';
+  gif.setAttribute('aria-pressed',String(kind==='gif'));
+  const fail=()=>finish('다시 시도');
+  timer=window.setTimeout(fail,13000);
+  const show=()=>{
+   if(controller.signal.aborted)return;
+   clearTimeout(timer);
+   screen.append(media);bar.dataset.playing=kind;play.textContent='정지';
+   timer=window.setTimeout(()=>finish(),kind==='gif'?5000:6500);
+  };
+  const load=async()=>{
+   const resp=await fetch(base+'.'+kind,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!resp.ok)throw Error('preview');
+   const blob=await resp.blob();
+   if(controller.signal.aborted)return;
+   if(!blob.size||blob.size>5242880)throw Error('size');
+   const mime=kind==='gif'?'image/gif':'video/mp4';
+   url=URL.createObjectURL(blob.slice(0,blob.size,mime));
+   const stage=screen.querySelector('.cartStage');
+   if(stage)await Promise.allSettled(stage.getAnimations().map(anim=>anim.finished));
+   if(controller.signal.aborted)return;
+   media=kind==='gif'?new Image():document.createElement('video');
+   media.className='playback';media.setAttribute('aria-hidden','true');media.onerror=fail;
+   if(media instanceof HTMLVideoElement){
+    media.muted=true;media.playsInline=true;media.disablePictureInPicture=true;
+    media.onerror=()=>{if(!controller.signal.aborted)start('gif')};
+    media.onended=()=>finish();media.src=url;
+    try{await media.play();show()}
+    catch{if(!controller.signal.aborted)start('gif')}
+   }else{
+    media.alt='';media.onload=show;media.src=url;
+   }
+  };
+  load().catch(fail);
+ }
+ play.addEventListener('click',()=>active?stopPreview():start('mp4'));
+ gif.addEventListener('click',()=>active==='gif'?stopPreview():start('gif'));
+ if(effects&&!saver&&!document.hidden)delay=window.setTimeout(()=>start('mp4'),260);
+}
 function openGame(g,origin,direction=0){
  if(!g)return;
- resetHover();clearTimeout(dealTimer);
+ stopPreview();resetHover();clearTimeout(dealTimer);
  if(!dlg.open)focusOrigin=origin||document.activeElement;
  selected=g;remember(g);
  const pos=filtered.indexOf(g);
@@ -1454,6 +1546,7 @@ function openGame(g,origin,direction=0){
  document.body.append(note);note.classList.remove('on');
  dlg.innerHTML=detail;
  insertCartridge(g);
+ attachPreview(g);
  updateArrows();
  $('#expandLesson').addEventListener('toggle',function(){if(this.open&&!$('#adapt'))buildEditor(g)});
  if(!dlg.open){hero.classList.add('covered');dlg.showModal()}
@@ -1464,7 +1557,7 @@ function openGame(g,origin,direction=0){
 }
 function closePanel(){
  if(!dlg.open)return;
- clearTimeout(dealTimer);dlg.close();hero.classList.remove('covered');selected=null;
+ stopPreview();stopPreview=()=>{};clearTimeout(dealTimer);dlg.close();hero.classList.remove('covered');selected=null;
  document.body.append(note);note.classList.remove('on');dlg.replaceChildren();
  if(state.view==='saved'||state.view==='history')focusOrigin=refreshCollection(focusOrigin);
  const back=focusOrigin?.isConnected?focusOrigin:$('.cardOpen')||$('#restore');
@@ -1559,6 +1652,7 @@ async function copyText(s,b,adapt=false){
 }
 function zoomImage(){
  if(!selected||$('.fullscreen'))return;
+ stopPreview();
  const viewer=el('dialog','fullscreen'),b=$('[data-action="zoom"]');
  viewer.setAttribute('aria-label',selected.title+' 화면 확대');
  viewer.innerHTML='<button autofocus aria-label="확대 닫기">'+cover(selected,'detail')+'</button>';
