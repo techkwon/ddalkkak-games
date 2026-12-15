@@ -1,10 +1,16 @@
 # 딸깍 게임 도장
 
-[게임 도장 열기](https://script.google.com/macros/s/AKfycbwFTSVxQTyecaldRtdq_VP3qDKvG9ghZ1y30vzX8ABchOyQIl0Ln7_33IqKVFREeQutoQ/exec)
+[카카오톡에 공유할 페이지](https://techkwon.github.io/ddalkkak-games/) · [게임 도장 바로 열기](https://script.google.com/macros/s/AKfycbwFTSVxQTyecaldRtdq_VP3qDKvG9ghZ1y30vzX8ABchOyQIl0Ln7_33IqKVFREeQutoQ/exec)
 
 레트로 게임을 골라 바로 실행하고, 그 게임을 만든 기본 프롬프트를 복사할 수 있는 Google Apps Script 웹앱입니다. 2026년 12월 15일 기준으로 초급 40편, 중급 50편, 고급 433편이 있습니다. 523편 중 522편은 실제 플레이를 5초 동안 볼 수 있습니다.
 
 ![테크권 로고와 휴대용 게임기가 나오는 로딩 화면](docs/startup.jpg)
+
+## 링크 공유하기
+
+[딸깍 게임 도장 소개 페이지](https://techkwon.github.io/ddalkkak-games/)에서 **링크 복사**를 누르고 카카오톡에 붙여 넣으세요. 여섯 게임의 5초 미리보기를 볼 수 있고, **게임 도장 열기**를 누르면 전체 목록으로 이동합니다.
+
+GitHub Pages는 `main` 브랜치의 `/docs`에서 배포합니다. 검색과 공유에 쓰는 제목·설명·대표 이미지 주소와 구조화 데이터는 [첫 화면의 HTML](docs/index.html)에 들어 있습니다. 게임 수가 바뀌면 이 파일과 [공유 이미지](docs/assets/share-v1.jpg)를 함께 갱신하세요. 공유 이미지가 바뀔 때는 파일 이름도 바꾸고 HTML의 이미지 주소를 새 이름으로 맞춰 주세요.
 
 ## 사용하기
 
