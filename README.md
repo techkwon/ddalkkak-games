@@ -2,7 +2,7 @@
 
 [게임 도장 열기](https://script.google.com/macros/s/AKfycbwFTSVxQTyecaldRtdq_VP3qDKvG9ghZ1y30vzX8ABchOyQIl0Ln7_33IqKVFREeQutoQ/exec)
 
-레트로 게임을 골라 바로 실행하고, 그 게임을 만든 기본 프롬프트를 복사할 수 있는 Google Apps Script 웹앱입니다. 2026년 12월 15일 기준으로 초급 40편, 중급 50편, 고급 374편이 있습니다. 464편 중 463편은 실제 플레이를 5초 동안 볼 수 있습니다.
+레트로 게임을 골라 바로 실행하고, 그 게임을 만든 기본 프롬프트를 복사할 수 있는 Google Apps Script 웹앱입니다. 2026년 12월 15일 기준으로 초급 40편, 중급 50편, 고급 403편이 있습니다. 493편 중 492편은 실제 플레이를 5초 동안 볼 수 있습니다.
 
 ![테크권 로고와 휴대용 게임기가 나오는 로딩 화면](docs/startup.jpg)
 
