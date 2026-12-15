@@ -153,6 +153,8 @@ for(const [id,title] of exceptions)games.push({...none,id,title,img:'sample_'+id
   await checkLarge()
   await close();await released()
   if(width===1280){
+   // This transition test needs the two sample recordings to be adjacent.
+   await p.selectOption('#sort','latest')
    method='slow';const seen=calls.length
    await Promise.all([p.waitForRequest(r=>r.url().endsWith('.mp4')),open(first)])
    method='normal';await click('[data-action="next"]');await ready()

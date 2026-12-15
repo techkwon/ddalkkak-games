@@ -949,7 +949,7 @@ html.asleep *,html.asleep *:before,.scene.paused *,.scene.paused *:before,.scene
   <div class="toolbar">
    <h2><svg class="ic"><use href="#pad"/></svg><span id="heading">게임 목록</span><em aria-live="polite" aria-atomic="true" id="count"></em></h2>
    <div class="toolRight">
-    <label class="select sort"><svg class="ic"><use href="#sorting"/></svg><select id="sort" aria-label="정렬 순서"><option value="latest">최신 등록순</option><option value="first">처음 등록순</option><option value="name">이름순</option></select><svg class="ic down"><use href="#chevron"/></svg></label>
+    <label class="select sort"><svg class="ic"><use href="#sorting"/></svg><select id="sort" aria-label="정렬 순서" autocomplete="off"><option value="random">랜덤순</option><option value="latest">최신 등록순</option><option value="first">처음 등록순</option><option value="name">이름순</option></select><svg class="ic down"><use href="#chevron"/></svg></label>
     <div class="modes" role="group" aria-label="목록 보기">
      <button id="gridMode" title="카드로 보기" aria-label="카드로 보기" aria-pressed="true"><svg class="ic"><use href="#grid"/></svg></button>
      <button id="listMode" title="목록으로 보기" aria-label="목록으로 보기" aria-pressed="false"><svg class="ic"><use href="#list"/></svg></button>
@@ -995,7 +995,7 @@ const key='ddalkkak.arcade.';
 function load(name,def){try{return JSON.parse(localStorage.getItem(key+name))??def}catch{return def}}
 function save(name,value){try{localStorage.setItem(key+name,JSON.stringify(value));return true}catch{return false}}
 function storedIds(name){const v=load(name,[]);return Array.isArray(v)?v.filter(id=>typeof id==='string'):[]}
-let games=[],byId=new Map(),subjects=[],filtered=[],shown=0,ready=false;
+let games=[],randomOrder=[],byId=new Map(),subjects=[],filtered=[],shown=0,ready=false;
 let selected=null,focusOrigin=null,dealTimer,loadId=0,idleQuery,toastTimer;
 let stopPreview=()=>{};
 const state={view:'all',mode:load('mode','grid')==='list'?'list':'grid',tiers:new Set(),genre:'',query:'',draw:[],saved:new Set(storedIds('saved')),recent:storedIds('recent').slice(0,32)};
@@ -1303,9 +1303,20 @@ function toggleSave(b){
  }
 }
 
+// 목록을 받을 때 한 번만 섞어 검색과 화면 전환 중에도 같은 순서를 쓴다.
+function shuffled(list){
+ const order=list.slice();
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
 function selection(){
  const terms=state.query.split(' ').filter(Boolean);
- const source=state.view==='history'?state.recent.map(id=>byId.get(id)).filter(Boolean):games;
+ const sort=$('#sort').value;
+ const source=state.view==='history'?state.recent.map(id=>byId.get(id)).filter(Boolean):
+  sort==='random'?randomOrder:games;
  const level=$('#level').value,subject=$('#subject').value;
  const items=source.filter(g=>{
   if(state.view==='saved'&&!state.saved.has(g.id))return false;
@@ -1329,7 +1340,6 @@ function selection(){
   return state.draw.map(id=>byId.get(id)).filter(Boolean);
  }
  if(state.view==='history')return items;
- const sort=$('#sort').value;
  if(sort==='latest')items.reverse();
  if(sort==='name')items.sort((a,b)=>a.title.localeCompare(b.title,'ko',{numeric:true}));
  return items;
@@ -1427,6 +1437,7 @@ function start(data){
  if(!Array.isArray(data?.games))throw Error('목록 데이터');
  games=data.games.filter(validGame).map(normalize);
  if(!games.length)throw Error('빈 목록');
+ randomOrder=shuffled(games);
  byId=new Map(games.map(g=>[g.id,g]));
  state.saved=new Set([...state.saved].filter(id=>byId.has(id)));state.recent=state.recent.filter(id=>byId.has(id));
  subjects=[...new Set(games.flatMap(g=>g.subjects).filter(x=>x!=='전 교과'))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -1753,7 +1764,7 @@ $('#clear').onclick=()=>{input.value='';input.focus();search()};
 $('#sort').onchange=render;$('#level').onchange=$('#subject').onchange=refresh;
 $('#genre').onchange=e=>{state.genre=e.currentTarget.value;refresh()};
 $('#shuffle').onclick=()=>{refresh();burst($('#shuffle'))};
-$('#home').onclick=()=>{$('#sort').value='latest';showView('all');window.scrollTo({top:0,behavior:effects?'smooth':'instant'})};
+$('#home').onclick=()=>{$('#sort').value='random';showView('all');window.scrollTo({top:0,behavior:effects?'smooth':'instant'})};
 $('#restore').onclick=()=>showView('all');
 $('#reset').onclick=()=>{resetFilters();refresh()};
 $('#retry').onclick=connect;

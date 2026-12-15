@@ -44,6 +44,15 @@ native.addEventListener('click', async () => {
 native.toggleAttribute('hidden', !navigator.share);
 share.removeAttribute('hidden');
 
+// Shuffle whole cards once per page load so keyboard and visual order stay together.
+const gallery = document.querySelector('.gallery');
+const cards = Array.from(gallery.children);
+for (let i = cards.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [cards[i], cards[j]] = [cards[j], cards[i]];
+}
+gallery.replaceChildren(...cards);
+
 // Only one recording at a time. The link still opens the MP4 when JS is unavailable.
 let playing;
 function stop() {
