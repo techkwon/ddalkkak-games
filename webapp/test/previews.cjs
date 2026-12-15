@@ -11,6 +11,12 @@ const games=[['11111111','하늘의 정원'],['8b2098a2','오리 구조대와 �
  return {id,share:'https://gemini.google.com/share/'+id,img:'sample_image_'+i,title,prompt:'게임을 만들어 주세요.',genre:'퍼즐 · 반응과 순서',tier:'고급',desc:'길을 연결하고 점수를 얻으세요.'}
 })
 const [none,second,first]=games
+const exceptions=[
+ ['038831aa2d09','QWOP','배율',true],
+ ['f03cc4f2cfe10673f7773346fc96866f','기찻길 퍼즐','게임판',true],
+ ['d0f46e17f223','팩맨 미로','이동',false]
+]
+for(const [id,title] of exceptions)games.push({...none,id,title,img:'sample_'+id,share:'https://gemini.google.com/share/'+id})
 ;(async()=>{
  const browser=await chromium.launch({headless:true,channel:process.env.BROWSER_CHANNEL||undefined})
  try{
@@ -92,7 +98,20 @@ const [none,second,first]=games
   await p.goto('https://game.test/')
   if(await p.locator('#bootSkip').isVisible())await click('#bootSkip')
   await p.waitForSelector('.card img.ok')
+  for(const [id,title,word,moving] of exceptions){
+   await open({id})
+   const note=p.locator('#detail .playNote')
+   assert.equal(await p.locator('#gameTitle').textContent(),title)
+   assert.ok((await note.innerText({timeout:2400})).includes(word))
+   assert.equal(await p.locator('#detail .previewKeys').count(),Number(moving))
+   assert.equal(await p.locator('#detail .play').getAttribute('href'),'https://gemini.google.com/share/'+id)
+   assert.ok(await p.locator('#detail .panel').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
+   await close()
+  }
+  await released()
+  calls.length=0
   await open(none);assert.equal(await p.locator('.previewKeys').count(),0)
+  assert.equal(await p.locator('#detail .playNote').count(),0)
   await click('#detail [data-action=zoom]')
   await p.waitForSelector('.fullscreen img.ok')
   assert.equal(await p.locator('.fullscreen .previewKeys').count(),0)
