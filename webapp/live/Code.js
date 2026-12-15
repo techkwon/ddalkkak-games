@@ -22,7 +22,7 @@ function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
     .setTitle('딸깍 게임 도장')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setFaviconUrl('https://fonts.gstatic.com/s/e/notoemoji/latest/1f3ae/512.png');
+    .setFaviconUrl('https://techkwon.github.io/ddalkkak-games/assets/techkwon.png');
 }
 
 /** 공유 링크 끝 id */
