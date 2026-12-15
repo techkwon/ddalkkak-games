@@ -1,0 +1,8 @@
+.DS_Store
+.clasp*
+*credentials*
+.env*
+node_modules/
+test-output/
+webapp/evidence/
+*.log
