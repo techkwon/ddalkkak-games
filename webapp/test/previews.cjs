@@ -52,10 +52,52 @@ const [none,second,first]=games
   }
   const released=()=>p.waitForFunction(()=>!window.activeBlobs.size&&!document.querySelector('.playback'))
   const shot=async tag=>{files.push(tag);await p.screenshot({path:out+'/'+width+'-'+tag+'.png'})}
+  const checkLarge=async()=>{
+   const before=calls.length
+   await click('#detail [data-action=zoom]')
+   await p.waitForSelector('.fullscreen img.ok')
+   assert.equal(await p.locator('.fullscreen .previewKeys').count(),1)
+   assert.equal(calls.length,before)
+   await click('.fullscreen .playPreview')
+   await p.waitForFunction(()=>{
+    const v=document.querySelector('.fullscreen .playback')
+    return v instanceof HTMLImageElement?v.naturalWidth===480:v?.currentTime>.08
+   })
+   const view=await p.evaluate(()=>{
+    const layer=document.querySelector('.fullscreen')
+    const f=layer.querySelector('.playback').getBoundingClientRect(),controls=layer.querySelector('.previewKeys').getBoundingClientRect()
+    return {height:f.height,width:f.width,inside:controls.bottom<=innerHeight+1&&controls.top>=f.bottom-1,blobs:window.activeBlobs.size}
+   })
+   assert.ok(view.height>height*.78&&view.width>=width*.96&&view.inside&&view.blobs===1,JSON.stringify(view))
+   await shot('large')
+   if(width===390){
+    if(await p.locator('.fullscreen img.playback').count()){
+     await click('.fullscreen .showGif')
+     await released()
+    }
+    await click('.fullscreen .showGif')
+    await p.waitForFunction(()=>document.querySelector('.fullscreen img.playback')?.naturalWidth===480)
+    await shot('large-gif')
+   }
+   if(width===1280)await p.keyboard.press('Escape')
+   else await click('.fullscreen [data-action=zoom]')
+   await p.waitForSelector('.fullscreen',{state:'detached'})
+   await released()
+   assert.ok(await p.locator('#detail[open]').count())
+   await click('#detail .playPreview')
+   await p.waitForFunction(()=>!!document.querySelector('#detail .playback'))
+   await click('#detail .playPreview')
+   await released()
+  }
   await p.goto('https://game.test/')
   if(await p.locator('#bootSkip').isVisible())await click('#bootSkip')
   await p.waitForSelector('.card img.ok')
   await open(none);assert.equal(await p.locator('.previewKeys').count(),0)
+  await click('#detail [data-action=zoom]')
+  await p.waitForSelector('.fullscreen img.ok')
+  assert.equal(await p.locator('.fullscreen .previewKeys').count(),0)
+  await click('.fullscreen button')
+  await p.waitForSelector('.fullscreen',{state:'detached'})
   await close();assert.equal(calls.length,0)
   await open(first)
   if(reduced||saveData){
@@ -65,6 +107,7 @@ const [none,second,first]=games
    await p.waitForFunction(()=>document.querySelector('img.playback')?.naturalWidth===480)
    assert.equal(calls.length,1);assert.ok(calls[0].name.endsWith('.gif'))
    await shot('fallback');await click('.playPreview');await released()
+   await checkLarge()
    await close();assert.deepEqual(errors,[]);await p.close()
    console.log(JSON.stringify({width,reduced,saveData,fallback:'gif',passed:true}))
    continue
@@ -88,8 +131,7 @@ const [none,second,first]=games
   if(width===390)await released()
   else await click('.playPreview')
   await released()
-  await click('[data-action="zoom"]')
-  await p.waitForSelector('.fullscreen img.ok');await click('.fullscreen button')
+  await checkLarge()
   await close();await released()
   if(width===1280){
    method='slow';const seen=calls.length
